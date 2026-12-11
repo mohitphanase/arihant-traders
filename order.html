@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arihant Traders - Create Bill</title>
+<style>
+  :root {
+    --pri: #047857;
+    --pri-dark: #065f46;
+    --pri-soft: #ecfdf5;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(135deg, var(--pri-dark), var(--pri));
+    color: #fff;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(4, 120, 87, 0.18);
+    position: sticky;
+    top: 0;
+    z-index: 15;
+  }
+  .head-in {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: -0.2px; }
+  header p { margin: 3px 0 0; font-size: 13px; opacity: 0.9; }
+  #langBar {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 3px;
+  }
+  #langBar button {
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  #langBar button.on {
+    background: #fff;
+    color: var(--pri-dark);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  }
+  main { max-width: 820px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--pri);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+  }
+  input[readonly] { background: #f8fafc; color: #334155; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row {
+    display: grid;
+    grid-template-columns: 2.5fr 1.3fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .qtyWrap { display: flex; gap: 5px; align-items: center; }
+  .qtyWrap input { min-width: 0; }
+  .halfBtn {
+    padding: 10px 10px;
+    border: 1.5px solid var(--pri);
+    border-radius: 9px;
+    background: var(--pri-soft);
+    color: var(--pri-dark);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .halfBtn:hover { background: var(--pri); color: #fff; }
+  .row .amt {
+    font-weight: 700;
+    padding: 9px 0;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  button.b {
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--pri);
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  button.b:hover { opacity: 0.93; }
+  button.b:active { transform: scale(0.98); }
+  button.b.grey { background: #475569; }
+  button.b.red { background: var(--danger); padding: 8px 11px; }
+  button.b.full { width: 100%; margin-top: 8px; font-size: 16px; padding: 13px; }
+  button.b.wa { background: #22c55e; color: #052e16; }
+  button.sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+  .total {
+    font-size: 22px;
+    font-weight: 800;
+    text-align: right;
+    margin: 14px 0 8px;
+    color: var(--pri-dark);
+  }
+  .payBox {
+    background: var(--pri-soft);
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .paySum {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .remDue { color: var(--danger); }
+  .remOk { color: var(--pri-dark); }
+  .warn { color: var(--danger); font-size: 12px; margin-top: 4px; font-weight: 600; }
+  .ok { color: var(--pri); font-size: 12px; margin-top: 4px; font-weight: 600; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 12px 0; }
+  .err {
+    display: none;
+    background: var(--danger-soft);
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 9px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .searchWrap { position: relative; margin-bottom: 14px; }
+  .searchRes {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    max-height: 240px;
+    overflow: auto;
+    z-index: 12;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  }
+  .searchRes .sitem {
+    padding: 11px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+  .searchRes .sitem:last-child { border-bottom: 0; }
+  .searchRes .sitem:hover { background: var(--pri-soft); }
+  .searchRes .sitem small { color: var(--muted); display: block; font-size: 12px; margin-top: 2px; }
+  .searchRes .snone { padding: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 25;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay .box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    max-height: 92vh;
+    overflow: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  }
+  .overlay .tick {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--pri-soft);
+    color: var(--pri);
+    font-size: 30px;
+    line-height: 54px;
+    margin: 0 auto 8px;
+  }
+  .overlay h3 { margin: 6px 0 4px; font-size: 18px; }
+  .overlay p { margin: 4px 0; color: var(--muted); font-size: 14px; }
+  .overlay .btns { margin-top: 14px; }
+  .overlay .btns button { width: 100%; }
+  .bt {
+    white-space: pre-wrap;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 12px 0 0;
+    max-height: 190px;
+    overflow: auto;
+    color: var(--text);
+  }
+  .shares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .shares .full2 { grid-column: 1 / -1; }
+  .rbill {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    font-size: 14px;
+  }
+  .rbill:last-child { margin-bottom: 0; }
+  .rbill .top { display: flex; justify-content: space-between; font-weight: 700; }
+  .rbill small { color: var(--muted); display: block; margin: 4px 0 8px; }
+  .rbill .bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1.3fr 1fr auto; }
+    .row .item { grid-column: 1 / -1; }
+  }
+  #printArea { display: none; }
+  @media print {
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; padding: 12px; background: #fff; color: #000; }
+    #printArea table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    #printArea th, #printArea td { border: 1px solid #ccc; padding: 7px; text-align: left; }
+    #printArea th { background: #f3f5f7; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div>
+      <h1>Arihant Traders, Radhanagari</h1>
+      <p>Dajipur Route • Create Bill</p>
+    </div>
+    <div id="langBar">
+      <button id="lgEn" class="on" onclick="setLang('en')">English</button>
+      <button id="lgMr" onclick="setLang('mr')">मराठी</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Customer details</h2>
+    <div class="grid">
+      <div><label>Name / Shop name *</label><input id="cName" placeholder="e.g. Patil Kirana" /></div>
+      <div><label>Phone *</label><input id="cPhone" type="tel" placeholder="10 digit number" /></div>
+      <div><label>Village / Area</label><input id="cArea" placeholder="e.g. Dajipur" /></div>
+      <div><label>Date</label><input id="cDate" type="date" /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Items</h2>
+    <div class="searchWrap">
+      <label>Search item</label>
+      <input id="itemSearch" type="search" placeholder="Search item to add..." autocomplete="off" oninput="searchItems()" onfocus="searchItems()" />
+      <div class="searchRes" id="searchRes"></div>
+    </div>
+    <div id="rows"></div>
+    <div style="margin-top: 12px">
+      <label>Note (optional)</label>
+      <input id="note" placeholder="e.g. deliver tomorrow" />
+    </div>
+
+    <div class="total">Total: ₹<span id="total">0</span></div>
+
+    <div class="payBox">
+      <div class="grid">
+        <div>
+          <label>Paid amount (₹)</label>
+          <input id="paidAmt" type="number" min="0" step="any" placeholder="0" oninput="calc()" />
+        </div>
+        <div>
+          <label>Payment mode</label>
+          <select id="payMode">
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Online / Bank">Online / Bank</option>
+            <option value="Credit">Credit</option>
+          </select>
+        </div>
+      </div>
+      <div class="paySum">
+        <button type="button" class="b grey sm" onclick="payFull()">Full Paid</button>
+        <span id="remWrap" class="remDue">Remaining: ₹<span id="rem">0</span></span>
+      </div>
+    </div>
+
+    <div class="err" id="err"></div>
+    <button class="b full" onclick="submitBill()">Submit Bill</button>
+  </div>
+
+  <div class="card">
+    <h2>Recent Bills</h2>
+    <div id="recent"></div>
+  </div>
+</main>
+
+<div class="overlay" id="done">
+  <div class="box">
+    <div class="tick">✔</div>
+    <h3>Bill saved successfully</h3>
+    <p id="dNo"></p>
+    <p id="dTotal" style="font-weight: 700; color: #0f172a"></p>
+    <p id="dPay" style="font-weight: 700"></p>
+    <pre class="bt" id="dText"></pre>
+    <div class="shares">
+      <button class="b wa full2" onclick="shareToCustomer()">Share Bill to Customer (WhatsApp)</button>
+      <button class="b" id="shBtn" onclick="shareNative()">Share...</button>
+      <button class="b grey" onclick="copyBill()">Copy Bill</button>
+      <button class="b grey full2" onclick="printBill()">Print / Save PDF</button>
+    </div>
+    <p id="shMsg" style="font-weight: 700; color: #047857; min-height: 18px"></p>
+    <div class="btns">
+      <button class="b" onclick="closeDone()">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script src="inventory.js"></script>
+<script>
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;", '"': "\x26quot;" }[c];
+  });
+}
+function pad(n) { return ("0" + n).slice(-2); }
+function rnd(n) { return Math.round(n * 100) / 100; }
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function showErr(t) { $("err").textContent = t; $("err").style.display = t ? "block" : "none"; }
+
+/* Parse decimal or fraction input like 0.5, 1/2, 1 1/2, 1/4, 3/4 */
+function parseQty(v) {
+  var s = String(v).trim().replace("½", "1/2").replace("¼", "1/4").replace("¾", "3/4");
+  var mixed = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) {
+    var d1 = parseFloat(mixed[3]);
+    if (d1 > 0) return Math.max(0.1, rnd(parseFloat(mixed[1]) + parseFloat(mixed[2]) / d1));
+  }
+  var frac = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (frac) {
+    var d2 = parseFloat(frac[2]);
+    if (d2 > 0) return Math.max(0.1, rnd(parseFloat(frac[1]) / d2));
+  }
+  var n = parseFloat(s);
+  return isNaN(n) || n <= 0 ? 0.5 : rnd(n);
+}
+
+var inv = null;
+try { inv = JSON.parse(localStorage.getItem("inv")); } catch (e) { inv = null; }
+if (!Array.isArray(inv)) inv = JSON.parse(JSON.stringify(window.INVENTORY || []));
+
+var avail = [], cart = [], recentBills = [], lastBill = null;
+
+function refreshAvail() { avail = inv.filter(function (x) { return x.stock > 0; }); }
+function findItem(id) {
+  for (var i = 0; i < avail.length; i++) if (avail[i].id == id) return avail[i];
+  return null;
+}
+
+function reloadInv() {
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem("inv")); } catch (e) {}
+  if (Array.isArray(s)) {
+    inv = s;
+    refreshAvail();
+    renderRows();
+  }
+}
+
+function searchItems() {
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem("inv")); } catch (e) {}
+  if (Array.isArray(s)) { inv = s; refreshAvail(); }
+
+  var q = $("itemSearch").value.trim().toLowerCase();
+  var box = $("searchRes");
+  if (!avail.length) {
+    box.innerHTML = '<div class="snone">No items in stock. Add items in inventory.html first.</div>';
+    box.style.display = "block";
+    return;
+  }
+  var hits = q ? avail.filter(function (x) { return String(x.name).toLowerCase().indexOf(q) > -1; }) : avail;
+  if (!hits.length) {
+    box.innerHTML = '<div class="snone">No matching items found.</div>';
+    box.style.display = "block";
+    return;
+  }
+  box.innerHTML = hits.map(function (x) {
+    return '<div class="sitem" onclick="addFromSearch(\'' + esc(x.id) + '\')">' +
+      '<div><b>' + esc(x.name) + '</b><small>' + x.stock + ' ' + esc(x.unit || "pcs") + ' available</small></div>' +
+      '<div><b>₹' + x.rate + '</b></div></div>';
+  }).join("");
+  box.style.display = "block";
+}
+
+function addFromSearch(id) {
+  showErr("");
+  var it = findItem(id);
+  if (!it) return;
+  var found = false;
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].id == id) { cart[i].qty = rnd(cart[i].qty + 1); found = true; break; }
+  }
+  if (!found) cart.push({ id: id, qty: 1, rate: it.rate });
+  $("itemSearch").value = "";
+  $("searchRes").style.display = "none";
+  renderRows();
+}
+
+document.addEventListener("click", function (e) {
+  if (!e.target.closest || !e.target.closest(".searchWrap")) $("searchRes").style.display = "none";
+});
+
+function renderRows() {
+  var h = "";
+  cart.forEach(function (r, i) {
+    var it = findItem(r.id);
+    if (!it) return;
+    if (r.rate === undefined) r.rate = it.rate;
+    var msg = r.qty > it.stock
+      ? '<div class="warn">Only ' + it.stock + ' ' + esc(it.unit || "") + ' left. Please reduce quantity.</div>'
+      : '<div class="ok">' + it.stock + ' ' + esc(it.unit || "") + ' available</div>';
+    h += '<div class="row"><div class="item"><label>Item</label><input readonly value="' + esc(it.name) + '">' + msg + '</div>' +
+      '<div><label>Qty (' + esc(it.unit || "pcs") + ')</label><div class="qtyWrap">' +
+      '<input type="text" inputmode="decimal" value="' + r.qty + '" placeholder="0.5 / 1/2" onchange="setQty(' + i + ',this.value)">' +
+      '<button type="button" class="halfBtn" title="Set 1/2 or add 0.5" onclick="addHalf(' + i + ')">½</button>' +
+      '</div></div>' +
+      '<div><label>Rate (₹)</label><input type="number" min="0" step="any" value="' + r.rate + '" onchange="setRate(' + i + ',this.value)"></div>' +
+      '<div class="amt">₹' + rnd(r.qty * r.rate) + ' <button class="b red" onclick="delRow(' + i + ')">X</button></div></div>';
+  });
+  if (!avail.length) h = '<p class="empty">All items are sold. No items are available right now.</p>';
+  else if (!h) h = '<p class="empty">No items yet. Search above to add items.</p>';
+  $("rows").innerHTML = h;
+  calc();
+}
+
+function setQty(i, v) { showErr(""); cart[i].qty = parseQty(v); renderRows(); }
+function addHalf(i) {
+  showErr("");
+  cart[i].qty = cart[i].qty === 1 ? 0.5 : rnd(cart[i].qty + 0.5);
+  renderRows();
+}
+function setRate(i, v) {
+  showErr("");
+  var n = parseFloat(v);
+  cart[i].rate = isNaN(n) || n < 0 ? 0 : rnd(n);
+  renderRows();
+}
+function delRow(i) { showErr(""); cart.splice(i, 1); renderRows(); }
+function total() { return rnd(cart.reduce(function (s, r) { var it = findItem(r.id); return s + (it ? r.qty * r.rate : 0); }, 0)); }
+function paidVal() { return Math.max(0, rnd(parseFloat($("paidAmt").value) || 0)); }
+function payFull() { $("paidAmt").value = total(); calc(); }
+
+function calc() {
+  var tot = total(), paid = paidVal(), rem = rnd(tot - paid);
+  $("total").textContent = tot;
+  var rw = $("remWrap");
+  if (rem > 0) {
+    rw.className = "remDue";
+    rw.innerHTML = 'Remaining: ₹<span id="rem">' + rem + '</span>';
+  } else if (rem < 0) {
+    rw.className = "remOk";
+    rw.innerHTML = 'Return / Change: ₹<span id="rem">' + Math.abs(rem) + '</span>';
+  } else {
+    rw.className = "remOk";
+    rw.innerHTML = 'Remaining: ₹<span id="rem">0</span>';
+  }
+}
+
+function submitBill() {
+  showErr("");
+  var name = $("cName").value.trim(), phone = $("cPhone").value.trim();
+  if (!name) { showErr("Please enter customer name / shop name."); return; }
+  if (!phone) { showErr("Please enter phone number."); return; }
+  if (!cart.length) { showErr("Please add at least one item."); return; }
+
+  var need = {};
+  for (var i = 0; i < cart.length; i++) {
+    var c = cart[i], it = findItem(c.id);
+    if (!it) { showErr("An item in your list is no longer available. Please remove it."); return; }
+    need[c.id] = rnd((need[c.id] || 0) + c.qty);
+  }
+  for (var id in need) {
+    var x = findItem(id);
+    if (!x || need[id] > x.stock) {
+      showErr('Not enough stock for "' + (x ? x.name : "item") + '". Only ' + (x ? x.stock : 0) + ' left, but ' + need[id] + ' ordered.');
+      return;
+    }
+  }
+
+  var tot = total(), paid = paidVal(), rem = Math.max(0, rnd(tot - paid));
+  var payMode = paid > 0 ? $("payMode").value : "Credit";
+  var d = new Date();
+  var bill = {
+    no: "AT-" + pad(d.getDate()) + pad(d.getMonth() + 1) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()),
+    date: $("cDate").value || today(),
+    name: name,
+    phone: phone,
+    area: $("cArea").value.trim(),
+    items: cart.map(function (r) { var x = findItem(r.id); return { name: x.name, qty: r.qty, rate: r.rate, amt: rnd(r.qty * r.rate) }; }),
+    total: tot,
+    paid: paid,
+    remaining: rem,
+    payMode: payMode,
+    note: $("note").value.trim(),
+    applied: true
+  };
+
+  for (var k in need) findItem(k).stock = Math.max(0, rnd(findItem(k).stock - need[k]));
+
+  try {
+    var sales = JSON.parse(localStorage.getItem("sales")) || [];
+    sales.push(bill);
+    localStorage.setItem("sales", JSON.stringify(sales));
+    localStorage.setItem("inv", JSON.stringify(inv));
+  } catch (e) {
+    showErr("Could not save the bill in this browser. Please check browser storage settings.");
+    return;
+  }
+
+  $("dNo").textContent = "Bill No: " + bill.no;
+  $("dTotal").textContent = "Total: ₹" + bill.total;
+  $("dPay").style.color = bill.remaining > 0 ? "#dc2626" : "#047857";
+  $("dPay").textContent = "Paid: ₹" + bill.paid + " | Remaining: ₹" + bill.remaining;
+  lastBill = bill;
+  $("dText").textContent = billText(bill);
+  setShMsg("");
+  $("shBtn").style.display = navigator.share ? "" : "none";
+  $("done").style.display = "flex";
+  clearForm();
+  renderRecent();
+}
+
+function clearForm() {
+  ["cName", "cPhone", "cArea", "note", "itemSearch", "paidAmt"].forEach(function (id) { $(id).value = ""; });
+  $("payMode").value = "Cash";
+  $("searchRes").style.display = "none";
+  $("cDate").value = today();
+  cart = [];
+  refreshAvail();
+  renderRows();
+}
+
+function printDoc(title, body) {
+  var pa = $("printArea"), oldTitle = document.title;
+  document.title = title;
+  pa.innerHTML = body;
+  window.print();
+  setTimeout(function () { document.title = oldTitle; }, 1000);
+}
+function shopName() {
+  return localStorage.getItem("lang") === "mr" ? "अरिहंत ट्रेडर्स, राधानगरी - दाजीपूर मार्ग" : "Arihant Traders, Radhanagari - Dajipur Route";
+}
+
+function billText(b) {
+  var mr = localStorage.getItem("lang") === "mr";
+  var L = mr
+    ? { shop: "अरिहंत ट्रेडर्स, राधानगरी", route: "दाजीपूर मार्ग", no: "बिल क्र.", date: "तारीख", cust: "ग्राहक", area: "परिसर", total: "एकूण", paid: "जमा", rem: "शिल्लक", note: "टीप", thanks: "धन्यवाद!" }
+    : { shop: "ARIHANT TRADERS, Radhanagari", route: "Dajipur Route", no: "Bill No", date: "Date", cust: "Customer", area: "Area", total: "TOTAL", paid: "Paid", rem: "Remaining", note: "Note", thanks: "Thank you!" };
+  var p = b.date.split("-");
+  var t = "*" + L.shop + "*\n" + L.route + "\n--------------------\n";
+  t += L.no + ": " + b.no + "\n" + L.date + ": " + p[2] + "/" + p[1] + "/" + p[0] + "\n" + L.cust + ": " + b.name + " (" + b.phone + ")\n";
+  if (b.area) t += L.area + ": " + b.area + "\n";
+  t += "--------------------\n";
+  b.items.forEach(function (it, i) { t += (i + 1) + ". " + it.name + " - " + it.qty + " x ₹" + it.rate + " = ₹" + it.amt + "\n"; });
+  t += "--------------------\n*" + L.total + ": ₹" + b.total + "*\n";
+  if (b.paid !== undefined) {
+    t += L.paid + ": ₹" + b.paid + (b.payMode ? " (" + b.payMode + ")" : "") + "\n";
+    t += "*" + L.rem + ": ₹" + b.remaining + "*\n";
+  }
+  if (b.note) t += L.note + ": " + b.note + "\n";
+  return t + L.thanks;
+}
+function setShMsg(t) { $("shMsg").textContent = t; }
+
+function shareToCustomer(b) {
+  b = b || lastBill;
+  if (!b) return;
+  var ph = String(b.phone).replace(/\D/g, "");
+  if (ph.length === 10) ph = "91" + ph;
+  var okPhone = ph.length >= 11;
+  var url = "https://wa.me/" + (okPhone ? ph : "") + "?text=" + encodeURIComponent(billText(b));
+  var w = null; try { w = window.open(url, "_blank"); } catch (e) {}
+  if (!w) { window.location.href = url; return; }
+  if (!okPhone && b === lastBill) setShMsg("Phone number looks incomplete. WhatsApp will open so you can choose the contact.");
+}
+function shareNative(b) {
+  b = b || lastBill;
+  if (!b || !navigator.share) return;
+  navigator.share({ title: "Bill " + b.no, text: billText(b) }).catch(function () {});
+}
+function copyBill() {
+  if (!lastBill) return;
+  var txt = billText(lastBill);
+  function fallback() {
+    try {
+      var r = document.createRange(); r.selectNodeContents($("dText"));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      var ok = document.execCommand("copy"); s.removeAllRanges();
+      setShMsg(ok ? "Bill copied. You can paste it anywhere." : "Could not copy. Please select the bill text and copy it.");
+    } catch (e) { setShMsg("Could not copy. Please select the bill text and copy it."); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { setShMsg("Bill copied. You can paste it anywhere."); }, fallback);
+  } else fallback();
+}
+function printBill(b) {
+  b = b || lastBill;
+  if (!b) return;
+  var mr = localStorage.getItem("lang") === "mr", p = b.date.split("-");
+  var h = '<h2>' + shopName() + '</h2><p><b>' + (mr ? "बिल क्र." : "Bill No") + ':</b> ' + esc(b.no) + '   <b>' + (mr ? "तारीख" : "Date") + ':</b> ' + p[2] + '/' + p[1] + '/' + p[0] + '<br><b>' + (mr ? "ग्राहक" : "Customer") + ':</b> ' + esc(b.name) + ' (' + esc(b.phone) + ')' + (b.area ? '<br><b>' + (mr ? "परिसर" : "Area") + ':</b> ' + esc(b.area) : '') + '</p>' +
+    '<table><thead><tr><th>#</th><th>' + (mr ? "वस्तू" : "Item") + '</th><th>' + (mr ? "प्रमाण" : "Qty") + '</th><th>' + (mr ? "दर" : "Rate") + '</th><th>' + (mr ? "रक्कम" : "Amount") + '</th></tr></thead><tbody>';
+  b.items.forEach(function (it, i) { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(it.name) + '</td><td>' + it.qty + '</td><td>₹' + it.rate + '</td><td>₹' + it.amt + '</td></tr>'; });
+  h += '</tbody></table><div style="text-align:right;margin-top:10px"><h3 style="margin:4px 0">' + (mr ? "एकूण" : "Total") + ': ₹' + b.total + '</h3>';
+  if (b.paid !== undefined) {
+    h += '<p style="margin:3px 0">' + (mr ? "जमा" : "Paid") + ': ₹' + b.paid + (b.payMode ? ' (' + esc(b.payMode) + ')' : '') + '</p>' +
+      '<p style="margin:3px 0;font-weight:bold">' + (mr ? "शिल्लक" : "Remaining") + ': ₹' + b.remaining + '</p>';
+  }
+  h += '</div>' + (b.note ? '<p>' + (mr ? "टीप" : "Note") + ': ' + esc(b.note) + '</p>' : '') + '<p>' + (mr ? "धन्यवाद!" : "Thank you!") + '</p>';
+  printDoc((mr ? "बिल " : "Bill ") + b.no, h);
+}
+function closeDone() { $("done").style.display = "none"; showErr(""); }
+
+function renderRecent() {
+  var sales = [];
+  try { sales = JSON.parse(localStorage.getItem("sales")) || []; } catch (e) {}
+  recentBills = sales.slice(-10).reverse();
+  if (!recentBills.length) { $("recent").innerHTML = '<p class="empty">No bills created yet.</p>'; return; }
+  var h = "";
+  recentBills.forEach(function (b, i) {
+    var p = b.date.split("-");
+    var payInfo = b.paid !== undefined
+      ? ' • Paid: ₹' + b.paid + ' • <span class="' + (b.remaining > 0 ? 'remDue' : 'remOk') + '">Remaining: ₹' + b.remaining + '</span>'
+      : "";
+    h += '<div class="rbill"><div class="top"><span>#' + esc(b.no) + ' • ' + esc(b.name) + '</span><span>₹' + b.total + '</span></div>' +
+      '<small>' + p[2] + '/' + p[1] + '/' + p[0] + ' • ' + esc(b.phone) + (b.area ? ' • ' + esc(b.area) : '') + payInfo + '</small>' +
+      '<div class="bar"><button class="b wa sm" onclick="shareToCustomer(recentBills[' + i + '])">Share to Customer</button>' +
+      '<button class="b grey sm" onclick="printBill(recentBills[' + i + '])">Print</button></div></div>';
+  });
+  $("recent").innerHTML = h;
+}
+
+$("cDate").value = today();
+refreshAvail();
+renderRows();
+renderRecent();
+
+window.addEventListener("storage", function (e) { if (e.key === "inv") reloadInv(); });
+window.addEventListener("focus", reloadInv);
+
+/* Built-in English / Marathi Translator */
+(function () {
+  var MR = {
+    "Arihant Traders, Radhanagari": "अरिहंत ट्रेडर्स, राधानगरी",
+    "Dajipur Route • Create Bill": "दाजीपूर मार्ग • बिल तयार करा",
+    "Arihant Traders - Create Bill": "अरिहंत ट्रेडर्स - बिल तयार करा",
+    "Customer details": "ग्राहकाची माहिती",
+    "Name / Shop name *": "नाव / दुकानाचे नाव *",
+    "Phone *": "फोन नंबर *",
+    "Village / Area": "गाव / परिसर",
+    "Date": "तारीख",
+    "e.g. Patil Kirana": "उदा. पाटील किराणा",
+    "10 digit number": "10 अंकी नंबर",
+    "e.g. Dajipur": "उदा. दाजीपूर",
+    "Items": "वस्तू", "Item": "वस्तू", "Rate (₹)": "दर (₹)", "Rate": "दर", "Print": "प्रिंट", "OK": "ठीक आहे",
+    "Search item": "वस्तू शोधा",
+    "Search item to add...": "वस्तू शोधून जोडा...",
+    "No matching items found.": "कोणतीही वस्तू सापडली नाही.",
+    "No items in stock. Add items in inventory.html first.": "साठ्यात कोणतीही वस्तू नाही. आधी inventory.html मध्ये वस्तू जोडा.",
+    "Note (optional)": "टीप (ऐच्छिक)",
+    "e.g. deliver tomorrow": "उदा. उद्या डिलिव्हरी करा",
+    "Paid amount (₹)": "जमा रक्कम (₹)",
+    "Payment mode": "पेमेंट प्रकार",
+    "Cash": "रोख", "UPI": "UPI", "Online / Bank": "ऑनलाइन / बँक", "Credit": "उधारी",
+    "Full Paid": "पूर्ण जमा",
+    "Submit Bill": "बिल सबमिट करा",
+    "Recent Bills": "नुकतीच तयार केलेली बिले",
+    "No bills created yet.": "अजून कोणतीही बिले तयार केलेली नाहीत.",
+    "Bill saved successfully": "बिल यशस्वीरित्या जतन झाले",
+    "Share Bill to Customer (WhatsApp)": "ग्राहकाला बिल शेअर करा (व्हॉट्सअ‍ॅप)",
+    "Share to Customer": "ग्राहकाला शेअर करा",
+    "Share...": "शेअर करा...",
+    "Copy Bill": "बिल कॉपी करा",
+    "Print / Save PDF": "प्रिंट / PDF जतन करा",
+    "Bill copied. You can paste it anywhere.": "बिल कॉपी झाले. तुम्ही ते कुठेही पेस्ट करू शकता.",
+    "Could not copy. Please select the bill text and copy it.": "कॉपी करता आले नाही. कृपया बिलाचा मजकूर निवडून कॉपी करा.",
+    "Phone number looks incomplete. WhatsApp will open so you can choose the contact.": "फोन नंबर अपूर्ण दिसतो. व्हॉट्सअ‍ॅप उघडेल, तेथे तुम्ही संपर्क निवडा.",
+    "No items yet. Search above to add items.": "अजून वस्तू नाहीत. वस्तू जोडण्यासाठी वर शोधा.",
+    "All items are sold. No items are available right now.": "सर्व वस्तू विकल्या गेल्या आहेत. सध्या कोणतीही वस्तू उपलब्ध नाही.",
+    "Please enter customer name / shop name.": "कृपया ग्राहकाचे नाव / दुकानाचे नाव टाका.",
+    "Please enter phone number.": "कृपया फोन नंबर टाका.",
+    "Please add at least one item.": "कृपया किमान एक वस्तू जोडा.",
+    "An item in your list is no longer available. Please remove it.": "तुमच्या यादीतील एक वस्तू आता उपलब्ध नाही. कृपया ती काढून टाका.",
+    "Could not save the bill in this browser. Please check browser storage settings.": "या ब्राउझरमध्ये बिल जतन करता आले नाही. कृपया ब्राउझर स्टोरेज सेटिंग्ज तपासा."
+  };
+  var RX = [
+    [/^Total: ₹(.*)$/, "एकूण: ₹$1"],
+    [/^Paid: ₹(.*) \| Remaining: ₹(.*)$/, "जमा: ₹$1 | शिल्लक: ₹$2"],
+    [/^Remaining: ₹(.*)$/, "शिल्लक: ₹$1"],
+    [/^Return \/ Change: ₹(.*)$/, "परत द्यायचे: ₹$1"],
+    [/^Bill No: (.*)$/, "बिल क्र.: $1"],
+    [/^Qty \((.*)\)$/, "प्रमाण ($1)"],
+    [/^(.+) available$/, "$1 उपलब्ध"],
+    [/^Only (.+) left\. Please reduce quantity\.$/, "फक्त $1 शिल्लक आहे. कृपया प्रमाण कमी करा."],
+    [/^Not enough stock for "(.*)"\. Only (.+) left, but (.+) ordered\.$/, '"$1" साठी पुरेसा साठा नाही. फक्त $2 शिल्लक आहे, पण $3 मागवले आहे.']
+  ];
+  var UN = { pcs: "नग", kg: "किलो", box: "बॉक्स" };
+  function units(s) { return s.replace(/\b(pcs|kg|box)\b/g, function (w) { return UN[w]; }); }
+  function norm(s) { return s.replace(/\s+/g, " ").trim(); }
+  var lang = "en";
+  try { lang = localStorage.getItem("lang") === "mr" ? "mr" : "en"; } catch (e) {}
+
+  function tr(s) {
+    var n = norm(String(s));
+    if (!n) return null;
+    if (Object.prototype.hasOwnProperty.call(MR, n)) return MR[n];
+    for (var i = 0; i < RX.length; i++) if (RX[i][0].test(n)) return units(n.replace(RX[i][0], RX[i][1]));
+    return null;
+  }
+  function textNode(n) {
+    var cur = n.nodeValue;
+    if (lang === "mr") {
+      if (n.__mr !== undefined && cur === n.__mr) return;
+      var t = tr(cur);
+      if (t === null) { n.__mr = undefined; n.__en = undefined; return; }
+      n.__en = cur;
+      n.__mr = cur.match(/^\s*/)[0] + t + cur.match(/\s*$/)[0];
+      n.nodeValue = n.__mr;
+    } else if (n.__mr !== undefined) {
+      if (cur === n.__mr) n.nodeValue = n.__en;
+      n.__mr = undefined; n.__en = undefined;
+    }
+  }
+  function attrs(el) {
+    ["placeholder", "title"].forEach(function (a) {
+      if (!el.hasAttribute(a)) return;
+      var v = el.getAttribute(a), ek = "__" + a + "en", mk = "__" + a + "mr";
+      if (lang === "mr") {
+        if (el[mk] !== undefined && v === el[mk]) return;
+        var t = tr(v); if (t === null) return;
+        el[ek] = v; el[mk] = t; el.setAttribute(a, t);
+      } else if (el[mk] !== undefined) {
+        if (v === el[mk]) el.setAttribute(a, el[ek]);
+        el[mk] = undefined; el[ek] = undefined;
+      }
+    });
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { textNode(root); return; }
+    if (root.nodeType !== 1) return;
+    var tg = root.tagName;
+    if (tg === "SCRIPT" || tg === "STYLE") return;
+    attrs(root);
+    for (var c = root.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  var enTitle = null;
+  function applyAll() {
+    document.documentElement.lang = lang;
+    walk(document.body);
+    if (lang === "mr") { if (enTitle === null) enTitle = document.title; var t = tr(enTitle); if (t) document.title = t; }
+    else if (enTitle !== null) { document.title = enTitle; enTitle = null; }
+    if ($("lgEn")) $("lgEn").className = lang === "en" ? "on" : "";
+    if ($("lgMr")) $("lgMr").className = lang === "mr" ? "on" : "";
+    if (lastBill && $("done").style.display === "flex") $("dText").textContent = billText(lastBill);
+  }
+  window.setLang = function (l) {
+    lang = l === "mr" ? "mr" : "en";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    applyAll();
+  };
+  new MutationObserver(function (recs) {
+    if (lang !== "mr") return;
+    recs.forEach(function (r) {
+      if (r.type === "characterData") textNode(r.target);
+      else for (var i = 0; i < r.addedNodes.length; i++) walk(r.addedNodes[i]);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("storage", function (e) {
+    if (e.key === "lang") { lang = e.newValue === "mr" ? "mr" : "en"; applyAll(); }
+  });
+  applyAll();
+})();
+</script>
+</body>
+</html>

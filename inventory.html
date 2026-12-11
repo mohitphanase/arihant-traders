@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arihant Traders - Inventory (Owner)</title>
+<style>
+  :root {
+    --pri: #1e3a5f;
+    --pri-dark: #0f172a;
+    --green: #047857;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(135deg, var(--pri-dark), var(--pri));
+    color: #fff;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 15;
+  }
+  .head-in {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  header a {
+    color: #93c5fd;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(147, 197, 253, 0.5);
+  }
+  header a:hover { color: #fff; }
+  #langBar {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 3px;
+  }
+  #langBar button {
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #langBar button.on { background: #fff; color: var(--pri-dark); }
+  main { max-width: 920px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+  }
+  input:focus { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button.b {
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--pri);
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  button.b:hover { opacity: 0.92; }
+  button.b:active { transform: scale(0.98); }
+  button.b.grey { background: #475569; }
+  button.b.red { background: var(--danger); }
+  button.b.green { background: var(--green); }
+  button.sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+  tbody tr:hover { background: #f8fafc; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .low { background: #fef2f2; color: var(--danger); }
+  .ok { background: #ecfdf5; color: var(--green); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+  }
+  .stat b { display: block; font-size: 20px; color: var(--pri); }
+  .stat span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .info {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  td input { padding: 6px 8px; width: 76px; font-size: 13px; }
+  .cf {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 30;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .cf .box { background: #fff; border-radius: 14px; padding: 22px; max-width: 360px; width: 100%; text-align: center; }
+  .cf p { margin: 0 0 16px; font-size: 15px; font-weight: 600; }
+  .cf .btns { display: flex; gap: 8px; }
+  .cf .btns button { flex: 1; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  #printArea { display: none; }
+  @media print {
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; padding: 12px; background: #fff; color: #000; }
+    #printArea table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    #printArea th, #printArea td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+    #printArea th { background: #f3f5f7; }
+    #printArea .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    #printArea .stat { border: 1px solid #ccc; border-radius: 6px; padding: 8px; text-align: center; }
+    #printArea .stat b { display: block; font-size: 16px; }
+    #printArea .card { box-shadow: none; border: 0; padding: 0; margin: 10px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div>
+      <h1>Inventory - Owner Page</h1>
+      <p>Arihant Traders, Radhanagari • Dajipur Route   <a href="report.html">Go to Sales Report</a></p>
+    </div>
+    <div id="langBar">
+      <button id="lgEn" class="on" onclick="setLang('en')">English</button>
+      <button id="lgMr" onclick="setLang('mr')">मराठी</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="info" data-tr="inv_info">
+    <b>Stock reduces automatically:</b> every bill created on the order page takes the sold quantity out of the stock shown here.
+    This page refreshes by itself. To update customers, tap <b>Download inventory.js</b>
+    and replace the old <b>inventory.js</b> file next to <b>order.html</b> on your website.
+    Keep this page only on your own phone/computer. Do not upload it.
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sItems">0</b><span>Items</span></div>
+    <div class="stat"><b id="sLow">0</b><span>Low / Out</span></div>
+    <div class="stat"><b id="sValue">₹0</b><span>Stock value</span></div>
+  </div>
+
+  <div class="card noprint">
+    <h2 id="formTitle">Add Item</h2>
+    <div class="grid">
+      <div><label>Item name</label><input id="iName" /></div>
+      <div><label>Rate (₹)</label><input id="iRate" type="number" min="0" /></div>
+      <div><label>Stock (qty)</label><input id="iStock" type="number" min="0" /></div>
+      <div><label>Unit</label><input id="iUnit" placeholder="pcs / kg / box" /></div>
+    </div>
+    <div class="bar" style="margin-top: 12px">
+      <button class="b" onclick="saveItem()">Save Item</button>
+      <button class="b grey" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="bar" style="justify-content: space-between; margin-bottom: 12px">
+      <h2 style="margin: 0">All Items</h2>
+      <div class="bar noprint">
+        <button class="b grey sm" onclick="refresh()">Refresh</button>
+        <button class="b green sm" onclick="downloadJs()">Download inventory.js</button>
+        <button class="b grey sm" onclick="printInventory()">Print</button>
+      </div>
+    </div>
+    <div style="overflow-x: auto">
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Rate</th><th>Stock left</th><th>Sold</th><th>Status</th><th class="noprint">Quick stock</th><th class="noprint"></th></tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="cf" id="cf">
+  <div class="box">
+    <p id="cfMsg"></p>
+    <div class="btns">
+      <button class="b red" id="cfYes">Yes, delete</button>
+      <button class="b grey" onclick="cfClose()">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script src="inventory.js"></script>
+<script>
+var LOW = 10;
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;", '"': "\x26quot;" }[c];
+  });
+}
+
+var inv = [], editId = null;
+
+function sync() {
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem("inv")); } catch (e) { s = null; }
+  if (Array.isArray(s)) inv = s;
+  else inv = JSON.parse(JSON.stringify(window.INVENTORY || []));
+}
+function persist() { try { localStorage.setItem("inv", JSON.stringify(inv)); } catch (e) {} }
+function findItem(id) { for (var i = 0; i < inv.length; i++) if (inv[i].id == id) return inv[i]; return null; }
+
+function soldMap() {
+  var m = {};
+  try {
+    (JSON.parse(localStorage.getItem("sales")) || []).forEach(function (b) {
+      b.items.forEach(function (i) { var k = String(i.name).toLowerCase(); m[k] = (m[k] || 0) + i.qty; });
+    });
+  } catch (e) {}
+  return m;
+}
+
+function render() {
+  var h = "", low = 0, val = 0, sold = soldMap();
+  inv.forEach(function (it) {
+    val += it.rate * it.stock;
+    var st;
+    if (it.stock <= 0) { st = '<span class="badge low">Out</span>'; low++; }
+    else if (it.stock <= LOW) { st = '<span class="badge low">Low</span>'; low++; }
+    else st = '<span class="badge ok">OK</span>';
+    var sq = sold[String(it.name).toLowerCase()] || 0;
+    h += '<tr><td><b>' + esc(it.name) + '</b></td><td>₹' + it.rate + '</td><td><b>' + it.stock + '</b> ' + esc(it.unit || "") + '</td><td>' + sq + '</td><td>' + st + '</td>' +
+      '<td class="noprint"><input type="number" placeholder="+/-" id="q' + it.id + '"> <button class="b grey sm" onclick="adjust(' + it.id + ')">Add</button></td>' +
+      '<td class="noprint"><button class="b sm" onclick="editItem(' + it.id + ')">Edit</button> <button class="b red sm" onclick="delItem(' + it.id + ')">X</button></td></tr>';
+  });
+  $("body").innerHTML = h || '<tr><td colspan="7" style="color:#64748b">No items yet. Add one above.</td></tr>';
+  $("sItems").textContent = inv.length;
+  $("sLow").textContent = low;
+  $("sValue").textContent = "₹" + val;
+}
+function refresh() { sync(); render(); }
+
+function clearForm() {
+  editId = null; $("formTitle").textContent = "Add Item";
+  ["iName", "iRate", "iStock", "iUnit"].forEach(function (i) { $(i).value = ""; });
+}
+function saveItem() {
+  var n = $("iName").value.trim();
+  if (!n) { alert("Enter item name."); return; }
+  var r = parseFloat($("iRate").value) || 0, s = parseFloat($("iStock").value) || 0, u = $("iUnit").value.trim() || "pcs";
+  sync();
+  var it = editId ? findItem(editId) : null;
+  if (it) { it.name = n; it.rate = r; it.stock = s; it.unit = u; }
+  else {
+    var mx = inv.reduce(function (m, x) { return Math.max(m, x.id); }, 0);
+    inv.push({ id: mx + 1, name: n, rate: r, stock: s, unit: u });
+  }
+  persist(); clearForm(); render();
+}
+function editItem(id) {
+  sync();
+  var it = findItem(id); if (!it) { render(); return; }
+  editId = id; $("formTitle").textContent = "Edit Item";
+  $("iName").value = it.name; $("iRate").value = it.rate; $("iStock").value = it.stock; $("iUnit").value = it.unit || "";
+  window.scrollTo(0, 0);
+}
+var cfAct = null;
+function askConfirm(msg, fn) { $("cfMsg").textContent = msg; cfAct = fn; $("cf").style.display = "flex"; }
+function cfClose() { $("cf").style.display = "none"; cfAct = null; }
+$("cfYes").onclick = function () { var f = cfAct; cfClose(); if (f) f(); };
+function delItem(id) {
+  askConfirm("Delete this item?", function () {
+    sync(); inv = inv.filter(function (x) { return x.id !== id; }); persist(); render();
+  });
+}
+function adjust(id) {
+  var v = parseFloat($("q" + id).value); if (!v) return;
+  sync(); var it = findItem(id); if (!it) { render(); return; }
+  it.stock = Math.max(0, it.stock + v); persist(); render();
+}
+function printDoc(title, body) {
+  var pa = $("printArea"), oldTitle = document.title;
+  document.title = title; pa.innerHTML = body; window.print();
+  setTimeout(function () { document.title = oldTitle; }, 1000);
+}
+function shopName() {
+  return localStorage.getItem("lang") === "mr" ? "अरिहंत ट्रेडर्स, राधानगरी - दाजीपूर मार्ग" : "Arihant Traders, Radhanagari - Dajipur Route";
+}
+function printInventory() {
+  sync(); render();
+  var mr = localStorage.getItem("lang") === "mr";
+  var card = [].filter.call(document.querySelectorAll(".card"), function (c) { return c.querySelector("table"); })[0];
+  var k = card.cloneNode(true);
+  [].forEach.call(k.querySelectorAll(".noprint"), function (e) { e.parentNode.removeChild(e); });
+  var h = '<h2>' + shopName() + '</h2><h3>' + (mr ? "इन्व्हेंटरी" : "Inventory") + '</h3>' + document.querySelector(".stats").outerHTML + k.outerHTML;
+  printDoc(mr ? "इन्व्हेंटरी" : "Inventory", h);
+}
+function downloadJs() {
+  sync();
+  var txt = "// Inventory data. Replace this file on your website after every change.\nwindow.INVENTORY = " + JSON.stringify(inv, null, 2) + ";\n";
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
+  a.download = "inventory.js"; document.body.appendChild(a); a.click(); a.remove();
+}
+
+window.addEventListener("storage", function (e) { if (e.key === "inv" || e.key === "sales") refresh(); });
+window.addEventListener("focus", refresh);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+refresh();
+
+/* Built-in English / Marathi Translator */
+(function () {
+  var MR = {
+    "Arihant Traders - Inventory (Owner)": "अरिहंत ट्रेडर्स - इन्व्हेंटरी (मालक)",
+    "Inventory - Owner Page": "इन्व्हेंटरी - मालकाचे पान",
+    "Arihant Traders, Radhanagari • Dajipur Route": "अरिहंत ट्रेडर्स, राधानगरी • दाजीपूर मार्ग",
+    "Go to Sales Report": "विक्री अहवालावर जा",
+    "Items": "वस्तू", "Item": "वस्तू", "Rate": "दर", "Low / Out": "कमी / संपलेले", "Stock value": "साठ्याची किंमत",
+    "Add Item": "वस्तू जोडा", "Edit Item": "वस्तू बदला", "Item name": "वस्तूचे नाव", "Rate (₹)": "दर (₹)",
+    "Stock (qty)": "साठा (संख्या)", "Unit": "एकक", "pcs / kg / box": "नग / किलो / बॉक्स",
+    "Save Item": "वस्तू जतन करा", "Clear": "पुसा", "All Items": "सर्व वस्तू", "Refresh": "रिफ्रेश",
+    "Download inventory.js": "inventory.js डाउनलोड करा", "Print": "प्रिंट",
+    "Stock left": "शिल्लक साठा", "Sold": "विकलेले", "Status": "स्थिती", "Quick stock": "झटपट साठा बदल",
+    "Out": "संपला", "Low": "कमी", "OK": "ठीक", "Add": "जोडा", "Edit": "बदला",
+    "Yes, delete": "होय, हटवा", "Cancel": "रद्द करा",
+    "No items yet. Add one above.": "अजून वस्तू नाहीत. वर एक जोडा.",
+    "Enter item name.": "वस्तूचे नाव टाका.",
+    "Delete this item?": "ही वस्तू हटवायची का?",
+    "pcs": "नग", "kg": "किलो", "box": "बॉक्स"
+  };
+  var HTML = {
+    inv_info: "<b>साठा आपोआप कमी होतो:</b> ऑर्डर पेजवर तयार झालेल्या प्रत्येक बिलातील विकलेले प्रमाण येथील साठ्यातून वजा होते. हे पान आपोआप रिफ्रेश होते. ग्राहकांसाठी अपडेट करण्यासाठी <b>inventory.js डाउनलोड करा</b> दाबा आणि तुमच्या वेबसाइटवर <b>order.html</b> शेजारील जुनी <b>inventory.js</b> फाइल बदला. हे पान फक्त तुमच्या स्वतःच्या फोन/संगणकावर ठेवा. ते अपलोड करू नका."
+  };
+  function norm(s) { return s.replace(/\s+/g, " ").trim(); }
+  var lang = "en";
+  try { lang = localStorage.getItem("lang") === "mr" ? "mr" : "en"; } catch (e) {}
+
+  function tr(s) {
+    var n = norm(String(s));
+    if (!n) return null;
+    return Object.prototype.hasOwnProperty.call(MR, n) ? MR[n] : null;
+  }
+  function textNode(n) {
+    var cur = n.nodeValue;
+    if (lang === "mr") {
+      if (n.__mr !== undefined && cur === n.__mr) return;
+      var t = tr(cur);
+      if (t === null) { n.__mr = undefined; n.__en = undefined; return; }
+      n.__en = cur; n.__mr = cur.match(/^\s*/)[0] + t + cur.match(/\s*$/)[0]; n.nodeValue = n.__mr;
+    } else if (n.__mr !== undefined) {
+      if (cur === n.__mr) n.nodeValue = n.__en;
+      n.__mr = undefined; n.__en = undefined;
+    }
+  }
+  function attrs(el) {
+    ["placeholder", "title"].forEach(function (a) {
+      if (!el.hasAttribute(a)) return;
+      var v = el.getAttribute(a), ek = "__" + a + "en", mk = "__" + a + "mr";
+      if (lang === "mr") {
+        if (el[mk] !== undefined && v === el[mk]) return;
+        var t = tr(v); if (t === null) return;
+        el[ek] = v; el[mk] = t; el.setAttribute(a, t);
+      } else if (el[mk] !== undefined) {
+        if (v === el[mk]) el.setAttribute(a, el[ek]);
+        el[mk] = undefined; el[ek] = undefined;
+      }
+    });
+  }
+  function inBlock(node) { var p = node.nodeType === 1 ? node : node.parentNode; return !!(p && p.closest && p.closest("[data-tr]")); }
+  function walk(root) {
+    if (root.nodeType === 3) { if (!inBlock(root)) textNode(root); return; }
+    if (root.nodeType !== 1 || root.tagName === "SCRIPT" || root.tagName === "STYLE" || root.hasAttribute("data-tr")) return;
+    attrs(root);
+    for (var c = root.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  function blocks() {
+    document.querySelectorAll("[data-tr]").forEach(function (el) {
+      var k = el.getAttribute("data-tr");
+      if (lang === "mr") { if (el.__enHtml === undefined) el.__enHtml = el.innerHTML; if (HTML[k]) el.innerHTML = HTML[k]; }
+      else if (el.__enHtml !== undefined) { el.innerHTML = el.__enHtml; el.__enHtml = undefined; }
+    });
+  }
+  var enTitle = null;
+  function applyAll() {
+    document.documentElement.lang = lang;
+    walk(document.body); blocks();
+    if (lang === "mr") { if (enTitle === null) enTitle = document.title; var t = tr(enTitle); if (t) document.title = t; }
+    else if (enTitle !== null) { document.title = enTitle; enTitle = null; }
+    if ($("lgEn")) $("lgEn").className = lang === "en" ? "on" : "";
+    if ($("lgMr")) $("lgMr").className = lang === "mr" ? "on" : "";
+  }
+  window.setLang = function (l) {
+    lang = l === "mr" ? "mr" : "en";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    applyAll();
+  };
+  new MutationObserver(function (recs) {
+    if (lang !== "mr") return;
+    recs.forEach(function (r) {
+      if (r.type === "characterData") { if (!inBlock(r.target)) textNode(r.target); }
+      else for (var i = 0; i < r.addedNodes.length; i++) if (!inBlock(r.addedNodes[i])) walk(r.addedNodes[i]);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  var _alert = window.alert;
+  window.alert = function (m) { return _alert.call(window, lang === "mr" ? (tr(m) || m) : m); };
+  window.addEventListener("storage", function (e) {
+    if (e.key === "lang") { lang = e.newValue === "mr" ? "mr" : "en"; applyAll(); }
+  });
+  applyAll();
+})();
+</script>
+</body>
+</html>

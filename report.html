@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arihant Traders - Sales Report (Owner)</title>
+<style>
+  :root {
+    --pri: #1e3a5f;
+    --pri-dark: #0f172a;
+    --green: #047857;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(135deg, var(--pri-dark), var(--pri));
+    color: #fff;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 15;
+  }
+  .head-in {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  header a {
+    color: #93c5fd;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(147, 197, 253, 0.5);
+  }
+  header a:hover { color: #fff; }
+  #langBar {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 3px;
+  }
+  #langBar button {
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #langBar button.on { background: #fff; color: var(--pri-dark); }
+  main { max-width: 920px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button.b {
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--pri);
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  button.b:hover { opacity: 0.92; }
+  button.b:active { transform: scale(0.98); }
+  button.b.grey { background: #475569; }
+  button.b.red { background: var(--danger); }
+  button.b.green { background: var(--green); }
+  button.sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+  td.r, th.r { text-align: right; }
+  tbody tr:hover { background: #f8fafc; }
+  .due { color: var(--danger); font-weight: 700; }
+  .paid { color: var(--green); font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+  }
+  .stat b { display: block; font-size: 20px; color: var(--pri); }
+  .stat b.paid { color: var(--green); }
+  .stat b.due { color: var(--danger); }
+  .stat span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .info { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 10px; }
+  .msg { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--green); }
+  .bill {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    font-size: 14px;
+  }
+  .bill:last-child { margin-bottom: 0; }
+  .bill .t { display: flex; justify-content: space-between; font-weight: 700; }
+  .bill small { color: var(--muted); display: block; margin-top: 3px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .cf {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 30;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .cf .box { background: #fff; border-radius: 14px; padding: 22px; max-width: 360px; width: 100%; text-align: center; }
+  .cf p { margin: 0 0 14px; font-size: 15px; }
+  .cf .btns { display: flex; gap: 8px; margin-top: 14px; }
+  .cf .btns button { flex: 1; }
+  .cf .fld { text-align: left; margin-bottom: 10px; }
+  #printArea { display: none; }
+  @media print {
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; padding: 12px; background: #fff; color: #000; }
+    #printArea table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+    #printArea th, #printArea td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+    #printArea th { background: #f3f5f7; }
+    #printArea td.r, #printArea th.r { text-align: right; }
+    #printArea .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    #printArea .stat { border: 1px solid #ccc; border-radius: 6px; padding: 8px; text-align: center; }
+    #printArea .stat b { display: block; font-size: 16px; }
+    #printArea .card { box-shadow: none; border: 0; padding: 0; margin: 12px 0; }
+    #printArea .bill { border: 0; border-bottom: 1px solid #ccc; border-radius: 0; background: #fff; padding: 6px 0; }
+    #printArea .bill .t { display: flex; justify-content: space-between; font-weight: bold; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div>
+      <h1>Sales Report - Owner Page</h1>
+      <p>Arihant Traders, Radhanagari • Dajipur Route   <a href="inventory.html">Go to Inventory</a></p>
+    </div>
+    <div id="langBar">
+      <button id="lgEn" class="on" onclick="setLang('en')">English</button>
+      <button id="lgMr" onclick="setLang('mr')">मराठी</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Choose period</h2>
+    <div class="grid">
+      <div><label>From</label><input type="date" id="from" onchange="render()" /></div>
+      <div><label>To</label><input type="date" id="to" onchange="render()" /></div>
+    </div>
+    <div class="bar noprint">
+      <button class="b grey sm" onclick="setRange('today')">Today</button>
+      <button class="b grey sm" onclick="setRange('week')">Last 7 days</button>
+      <button class="b grey sm" onclick="setRange('month')">This month</button>
+      <button class="b grey sm" onclick="setRange('all')">All</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sIncome">₹0</b><span>Total income</span></div>
+    <div class="stat"><b id="sPaid" class="paid">₹0</b><span>Received</span></div>
+    <div class="stat"><b id="sRem" class="due">₹0</b><span>Remaining</span></div>
+    <div class="stat"><b id="sQty">0</b><span>Items sold (qty)</span></div>
+    <div class="stat"><b id="sBills">0</b><span>Bills</span></div>
+    <div class="stat"><b id="sCust">0</b><span>Customers</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Item-wise sales</h2>
+    <div style="overflow-x: auto">
+      <table>
+        <thead><tr><th>Item</th><th class="r">Remain Qty</th><th class="r">Qty sold</th><th class="r">Income</th></tr></thead>
+        <tbody id="tItems"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Day-wise income</h2>
+    <div style="overflow-x: auto">
+      <table>
+        <thead><tr><th>Date</th><th class="r">Bills</th><th class="r">Income</th><th class="r">Received</th><th class="r">Remaining</th></tr></thead>
+        <tbody id="tDays"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Customer-wise sales</h2>
+    <div style="overflow-x: auto">
+      <table>
+        <thead><tr><th>Customer</th><th>Area</th><th class="r">Bills</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Remaining</th></tr></thead>
+        <tbody id="tCust"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>All bills in this period</h2>
+    <div id="list"></div>
+  </div>
+
+  <div class="card noprint">
+    <h2>Tools</h2>
+    <div class="info" data-tr="rep_info2">
+      <b>Reduce stock</b> takes the items of all new bills out of your inventory (once per bill).
+      Use it on the same phone/computer and browser where you use inventory.html, then download inventory.js again there.
+    </div>
+    <div class="bar">
+      <button class="b" onclick="reduceStock()">Reduce stock for new bills</button>
+      <button class="b green" onclick="downloadCsv()">Download CSV (Excel)</button>
+      <button class="b grey" onclick="printReport()">Print report</button>
+      <button class="b red" onclick="clearAll()">Delete all saved bills</button>
+    </div>
+    <div class="msg" id="msg2"></div>
+  </div>
+</main>
+
+<div class="cf" id="cf">
+  <div class="box">
+    <p id="cfMsg"></p>
+    <div class="btns">
+      <button class="b red" id="cfYes">Yes, delete</button>
+      <button class="b grey" onclick="cfClose()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="cf" id="payMod">
+  <div class="box">
+    <p id="pmTitle" style="font-weight: 700"></p>
+    <div class="fld">
+      <label>Amount received (₹)</label>
+      <input id="pmAmt" type="number" min="0" step="any" />
+    </div>
+    <div class="fld">
+      <label>Payment mode</label>
+      <select id="pmMode">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Online / Bank">Online / Bank</option>
+      </select>
+    </div>
+    <div class="btns">
+      <button class="b green" onclick="savePay()">Save Payment</button>
+      <button class="b grey" onclick="closePay()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script src="inventory.js"></script>
+<script>
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;", '"': "\x26quot;" }[c];
+  });
+}
+function pad(n) { return ("0" + n).slice(-2); }
+function rnd(n) { return Math.round(n * 100) / 100; }
+function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fmtDate(s) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+function rs(n) { return "₹" + rnd(n); }
+function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+var bills = load("sales", []);
+function billPaid(b) { return b.paid !== undefined ? rnd(b.paid) : rnd(b.total); }
+function billRem(b) {
+  if (b.remaining !== undefined) return Math.max(0, rnd(b.remaining));
+  if (b.paid !== undefined) return Math.max(0, rnd(b.total - b.paid));
+  return 0;
+}
+function key(b) { return b.no + "|" + b.date + "|" + b.name.toLowerCase(); }
+
+function invStockMap() {
+  var inv = load("inv", null);
+  if (!Array.isArray(inv)) inv = window.INVENTORY || [];
+  var m = {};
+  inv.forEach(function (x) {
+    m[String(x.name).toLowerCase()] = { stock: rnd(x.stock || 0), unit: x.unit || "" };
+  });
+  return m;
+}
+
+function setRange(t) {
+  var now = new Date(), f = "", to = iso(now);
+  if (t === "today") f = to;
+  else if (t === "week") { var d = new Date(); d.setDate(d.getDate() - 6); f = iso(d); }
+  else if (t === "month") f = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-01";
+  else { f = ""; to = ""; }
+  $("from").value = f; $("to").value = to; render();
+}
+function filtered() {
+  var f = $("from").value, t = $("to").value;
+  return bills.filter(function (b) { return (!f || b.date >= f) && (!t || b.date <= t); })
+    .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+}
+
+function render() {
+  var list = filtered(), income = 0, paidTot = 0, remTot = 0, qty = 0, items = {}, days = {}, custs = {}, names = {};
+  var stockMap = invStockMap();
+  list.forEach(function (b) {
+    var bp = billPaid(b), br = billRem(b);
+    income += b.total; paidTot += bp; remTot += br;
+    var dk = b.date; days[dk] = days[dk] || { n: 0, t: 0, p: 0, r: 0 }; days[dk].n++; days[dk].t += b.total; days[dk].p += bp; days[dk].r += br;
+    var ck = b.name.toLowerCase() + "|" + (b.area || "").toLowerCase();
+    custs[ck] = custs[ck] || { name: b.name, area: b.area, n: 0, t: 0, p: 0, r: 0 };
+    custs[ck].n++; custs[ck].t += b.total; custs[ck].p += bp; custs[ck].r += br;
+    names[b.name.toLowerCase()] = 1;
+    b.items.forEach(function (i) {
+      qty += i.qty; var k = i.name.toLowerCase();
+      items[k] = items[k] || { name: i.name, q: 0, t: 0 }; items[k].q += i.qty; items[k].t += i.amt;
+    });
+  });
+  $("sIncome").textContent = rs(income); $("sPaid").textContent = rs(paidTot);
+  $("sRem").textContent = rs(remTot); $("sRem").className = remTot > 0 ? "due" : "paid";
+  $("sQty").textContent = rnd(qty); $("sBills").textContent = list.length; $("sCust").textContent = Object.keys(names).length;
+
+  function rows(obj, fn, sortFn) { var a = Object.keys(obj).map(function (k) { return { k: k, v: obj[k] }; }); a.sort(sortFn); return a.map(fn).join(""); }
+  var none4 = '<tr><td colspan="4" style="color:#64748b">No data for this period.</td></tr>';
+  var none5 = '<tr><td colspan="5" style="color:#64748b">No data for this period.</td></tr>';
+  var none6 = '<tr><td colspan="6" style="color:#64748b">No data for this period.</td></tr>';
+
+  $("tItems").innerHTML = rows(items, function (o) {
+    var st = stockMap[o.k];
+    var remCell = st ? '<span class="' + (st.stock <= 10 ? "due" : "paid") + '">' + st.stock + (st.unit ? " " + esc(st.unit) : "") + '</span>' : "-";
+    return '<tr><td>' + esc(o.v.name) + '</td><td class="r">' + remCell + '</td><td class="r">' + rnd(o.v.q) + '</td><td class="r">' + rs(o.v.t) + '</td></tr>';
+  }, function (a, b) { return b.v.t - a.v.t; }) || none4;
+
+  $("tDays").innerHTML = rows(days, function (o) {
+    return '<tr><td>' + fmtDate(o.k) + '</td><td class="r">' + o.v.n + '</td><td class="r">' + rs(o.v.t) + '</td><td class="r paid">' + rs(o.v.p) + '</td><td class="r ' + (o.v.r > 0 ? "due" : "paid") + '">' + rs(o.v.r) + '</td></tr>';
+  }, function (a, b) { return a.k < b.k ? 1 : -1; }) || none5;
+
+  $("tCust").innerHTML = rows(custs, function (o) {
+    return '<tr><td>' + esc(o.v.name) + '</td><td>' + esc(o.v.area || "-") + '</td><td class="r">' + o.v.n + '</td><td class="r">' + rs(o.v.t) + '</td><td class="r paid">' + rs(o.v.p) + '</td><td class="r ' + (o.v.r > 0 ? "due" : "paid") + '">' + rs(o.v.r) + '</td></tr>';
+  }, function (a, b) { return b.v.r - a.v.r || b.v.t - a.v.t; }) || none6;
+
+  var h = "";
+  list.forEach(function (b) {
+    var bp = billPaid(b), br = billRem(b), bk = encodeURIComponent(key(b));
+    h += '<div class="bill"><div class="t"><span>#' + esc(b.no) + ' • ' + esc(b.name) + '</span><span>' + rs(b.total) + '</span></div>' +
+      '<small>' + fmtDate(b.date) + (b.area ? ' • ' + esc(b.area) : '') + (b.phone ? ' • ' + esc(b.phone) : '') + (b.applied ? ' • stock reduced' : '') + '</small>' +
+      '<small><span class="paid">Paid: ' + rs(bp) + (b.payMode ? ' (' + esc(b.payMode) + ')' : '') + '</span> • <span class="' + (br > 0 ? "due" : "paid") + '">Remaining: ' + rs(br) + '</span></small>' +
+      '<div style="font-size:13px;margin-top:4px">' + b.items.map(function (i) { return esc(i.name) + ' x ' + i.qty; }).join(", ") + '</div>' +
+      '<div class="bar noprint" style="margin-top:8px">' +
+      (br > 0 ? '<button class="b green sm" onclick="openPay(\'' + bk + '\')">+ Payment</button>' : '') +
+      '<button class="b red sm" onclick="delBill(\'' + bk + '\')">Delete</button></div></div>';
+  });
+  $("list").innerHTML = h || '<p style="color:#64748b">No bills for this period.</p>';
+}
+
+var payKey = null;
+function openPay(k) {
+  payKey = decodeURIComponent(k);
+  var b = bills.filter(function (x) { return key(x) === payKey; })[0];
+  if (!b) return;
+  var br = billRem(b);
+  $("pmTitle").textContent = b.name + " (#" + b.no + ") — Remaining: " + rs(br);
+  $("pmAmt").value = br; $("pmMode").value = "Cash"; $("payMod").style.display = "flex";
+}
+function closePay() { $("payMod").style.display = "none"; payKey = null; }
+function savePay() {
+  var amt = rnd(parseFloat($("pmAmt").value) || 0);
+  if (amt <= 0) { closePay(); return; }
+  var mode = $("pmMode").value;
+  bills.forEach(function (b) {
+    if (key(b) !== payKey) return;
+    var bp = rnd(billPaid(b) + amt);
+    b.paid = bp; b.remaining = Math.max(0, rnd(b.total - bp)); b.payMode = mode;
+  });
+  save("sales", bills); closePay(); render();
+}
+
+var cfAct = null;
+function askConfirm(msg, fn) { $("cfMsg").textContent = msg; cfAct = fn; $("cf").style.display = "flex"; }
+function cfClose() { $("cf").style.display = "none"; cfAct = null; }
+$("cfYes").onclick = function () { var f = cfAct; cfClose(); if (f) f(); };
+function delBill(k) {
+  k = decodeURIComponent(k);
+  askConfirm("Delete this bill from the report?", function () {
+    bills = bills.filter(function (b) { return key(b) !== k; }); save("sales", bills); render();
+  });
+}
+
+function reduceStock() {
+  var inv = load("inv", null);
+  if (!inv) inv = JSON.parse(JSON.stringify(window.INVENTORY || []));
+  if (!inv.length) { $("msg2").style.color = "#dc2626"; $("msg2").textContent = "No inventory found. Open inventory.html first."; return; }
+  var n = 0, miss = {};
+  bills.forEach(function (b) {
+    if (b.applied) return;
+    b.items.forEach(function (i) {
+      var f = null;
+      inv.forEach(function (x) { if (x.name.toLowerCase() === i.name.toLowerCase()) f = x; });
+      if (f) f.stock = Math.max(0, rnd(f.stock - i.qty)); else miss[i.name] = 1;
+    });
+    b.applied = true; n++;
+  });
+  save("inv", inv); save("sales", bills);
+  var ms = Object.keys(miss);
+  $("msg2").style.color = "#047857";
+  $("msg2").textContent = n + " bill(s) taken out of stock." + (ms.length ? " Items not found in inventory: " + ms.join(", ") + "." : "") + " Now open inventory.html and download inventory.js.";
+  render();
+}
+function printDoc(title, body) {
+  var pa = $("printArea"), oldTitle = document.title;
+  document.title = title; pa.innerHTML = body; window.print();
+  setTimeout(function () { document.title = oldTitle; }, 1000);
+}
+function shopName() {
+  return localStorage.getItem("lang") === "mr" ? "अरिहंत ट्रेडर्स, राधानगरी - दाजीपूर मार्ग" : "Arihant Traders, Radhanagari - Dajipur Route";
+}
+function printReport() {
+  var mr = localStorage.getItem("lang") === "mr";
+  var f = $("from").value, t = $("to").value;
+  var period = f || t ? (f ? fmtDate(f) : "...") + " " + (mr ? "ते" : "to") + " " + (t ? fmtDate(t) : "...") : (mr ? "सर्व तारखा" : "All dates");
+  var h = '<h2>' + shopName() + '</h2><h3>' + (mr ? "विक्री अहवाल" : "Sales Report") + '</h3><p>' + period + '</p>' + document.querySelector(".stats").outerHTML;
+  [].filter.call(document.querySelectorAll(".card"), function (c) { return c.querySelector("table") || c.querySelector("#list"); }).forEach(function (c) {
+    var k = c.cloneNode(true);
+    [].forEach.call(k.querySelectorAll(".noprint"), function (e) { e.parentNode.removeChild(e); });
+    h += k.outerHTML;
+  });
+  printDoc(mr ? "विक्री अहवाल" : "Sales Report", h);
+}
+function downloadCsv() {
+  function q(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
+  var rows = [["Date", "Bill No", "Customer", "Phone", "Area", "Item", "Qty", "Rate", "Amount", "Bill Total", "Paid", "Remaining", "Payment Mode"]];
+  filtered().forEach(function (b) {
+    var bp = billPaid(b), br = billRem(b), pm = b.payMode || "";
+    b.items.forEach(function (i, idx) {
+      rows.push([fmtDate(b.date), b.no, b.name, b.phone, b.area, i.name, i.qty, i.rate, i.amt, idx === 0 ? b.total : "", idx === 0 ? bp : "", idx === 0 ? br : "", idx === 0 ? pm : ""]);
+    });
+  });
+  var txt = "\ufeff" + rows.map(function (r) { return r.map(q).join(","); }).join("\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv" }));
+  a.download = "sales-report.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+function clearAll() {
+  askConfirm("Delete ALL saved bills from this report? This cannot be undone.", function () {
+    bills = []; save("sales", bills); render();
+    $("msg2").style.color = "#047857"; $("msg2").textContent = "All saved bills deleted.";
+  });
+}
+
+function reloadSales() { bills = load("sales", []); render(); }
+window.addEventListener("storage", function (e) { if (e.key === "sales" || e.key === "inv") reloadSales(); });
+window.addEventListener("focus", reloadSales);
+setRange("month");
+
+/* Built-in English / Marathi Translator */
+(function () {
+  var MR = {
+    "Arihant Traders - Sales Report (Owner)": "अरिहंत ट्रेडर्स - विक्री अहवाल (मालक)",
+    "Sales Report - Owner Page": "विक्री अहवाल - मालकाचे पान",
+    "Arihant Traders, Radhanagari • Dajipur Route": "अरिहंत ट्रेडर्स, राधानगरी • दाजीपूर मार्ग",
+    "Go to Inventory": "इन्व्हेंटरीवर जा",
+    "Choose period": "कालावधी निवडा", "From": "पासून", "To": "पर्यंत",
+    "Today": "आज", "Last 7 days": "गेले 7 दिवस", "This month": "या महिन्यात", "All": "सर्व",
+    "Total income": "एकूण उत्पन्न", "Received": "जमा", "Remaining": "शिल्लक", "Paid": "जमा", "Total": "एकूण",
+    "Items sold (qty)": "विकलेल्या वस्तू (संख्या)", "Bills": "बिले", "Customers": "ग्राहक",
+    "Item-wise sales": "वस्तूनुसार विक्री", "Item": "वस्तू", "Remain Qty": "शिल्लक साठा", "Qty sold": "विकलेले प्रमाण", "Income": "उत्पन्न",
+    "Day-wise income": "दिवसानुसार उत्पन्न", "Date": "तारीख",
+    "Customer-wise sales": "ग्राहकानुसार विक्री", "Customer": "ग्राहक", "Area": "परिसर",
+    "All bills in this period": "या कालावधीतील सर्व बिले",
+    "+ Payment": "+ पेमेंट जमा", "Delete": "हटवा",
+    "Amount received (₹)": "जमा रक्कम (₹)", "Payment mode": "पेमेंट प्रकार",
+    "Cash": "रोख", "UPI": "UPI", "Online / Bank": "ऑनलाइन / बँक",
+    "Save Payment": "पेमेंट जतन करा", "Yes, delete": "होय, हटवा", "Cancel": "रद्द करा",
+    "Tools": "साधने", "Reduce stock for new bills": "नवीन बिलांसाठी साठा कमी करा",
+    "Download CSV (Excel)": "CSV डाउनलोड करा (Excel)", "Print report": "अहवाल प्रिंट करा",
+    "Delete all saved bills": "सर्व जतन केलेली बिले हटवा",
+    "No data for this period.": "या कालावधीसाठी माहिती नाही.",
+    "No bills for this period.": "या कालावधीसाठी बिले नाहीत.",
+    "Delete this bill from the report?": "हे बिल अहवालातून हटवायचे का?",
+    "No inventory found. Open inventory.html first.": "इन्व्हेंटरी सापडली नाही. आधी inventory.html उघडा.",
+    "Delete ALL saved bills from this report? This cannot be undone.": "या अहवालातील सर्व जतन केलेली बिले हटवायची का? हे पूर्ववत करता येणार नाही.",
+    "All saved bills deleted.": "सर्व जतन केलेली बिले हटवली."
+  };
+  var RX = [
+    [/^Paid: ₹(.*?)(\s*\(.*\))?$/, "जमा: ₹$1$2"],
+    [/^Remaining: ₹(.*)$/, "शिल्लक: ₹$1"],
+    [/^(\d+) bill\(s\) taken out of stock\.(?: Items not found in inventory: (.*)\.)? Now open inventory\.html and download inventory\.js\.$/,
+      function (m, a, b) {
+        return a + " बिले साठ्यातून वजा केली." + (b ? " इन्व्हेंटरीत न सापडलेल्या वस्तू: " + b + "." : "") +
+          " आता inventory.html उघडा आणि inventory.js डाउनलोड करा.";
+      }]
+  ];
+  var SUB = [[" • stock reduced", " • साठा कमी केला"]];
+  var HTML = {
+    rep_info2: "<b>नवीन बिलांसाठी साठा कमी करा</b> सर्व नवीन बिलांतील वस्तू तुमच्या इन्व्हेंटरीतून वजा करते (प्रत्येक बिलासाठी एकदाच). inventory.html जिथे वापरता त्याच फोन/संगणकावर आणि त्याच ब्राउझरमध्ये हे वापरा, नंतर तिथे inventory.js पुन्हा डाउनलोड करा."
+  };
+  function norm(s) { return s.replace(/\s+/g, " ").trim(); }
+  var lang = "en";
+  try { lang = localStorage.getItem("lang") === "mr" ? "mr" : "en"; } catch (e) {}
+
+  function tr(s) {
+    var n = norm(String(s));
+    if (!n) return null;
+    if (Object.prototype.hasOwnProperty.call(MR, n)) return MR[n];
+    for (var i = 0; i < RX.length; i++) if (RX[i][0].test(n)) return n.replace(RX[i][0], RX[i][1]);
+    var out = n, changed = false;
+    SUB.forEach(function (p) { if (out.indexOf(p[0]) > -1) { out = out.split(p[0]).join(p[1]); changed = true; } });
+    return changed ? out : null;
+  }
+  function textNode(n) {
+    var cur = n.nodeValue;
+    if (lang === "mr") {
+      if (n.__mr !== undefined && cur === n.__mr) return;
+      var t = tr(cur);
+      if (t === null) { n.__mr = undefined; n.__en = undefined; return; }
+      n.__en = cur; n.__mr = cur.match(/^\s*/)[0] + t + cur.match(/\s*$/)[0]; n.nodeValue = n.__mr;
+    } else if (n.__mr !== undefined) {
+      if (cur === n.__mr) n.nodeValue = n.__en;
+      n.__mr = undefined; n.__en = undefined;
+    }
+  }
+  function attrs(el) {
+    ["placeholder", "title"].forEach(function (a) {
+      if (!el.hasAttribute(a)) return;
+      var v = el.getAttribute(a), ek = "__" + a + "en", mk = "__" + a + "mr";
+      if (lang === "mr") {
+        if (el[mk] !== undefined && v === el[mk]) return;
+        var t = tr(v); if (t === null) return;
+        el[ek] = v; el[mk] = t; el.setAttribute(a, t);
+      } else if (el[mk] !== undefined) {
+        if (v === el[mk]) el.setAttribute(a, el[ek]);
+        el[mk] = undefined; el[ek] = undefined;
+      }
+    });
+  }
+  function inBlock(node) { var p = node.nodeType === 1 ? node : node.parentNode; return !!(p && p.closest && p.closest("[data-tr]")); }
+  function walk(root) {
+    if (root.nodeType === 3) { if (!inBlock(root)) textNode(root); return; }
+    if (root.nodeType !== 1 || root.tagName === "SCRIPT" || root.tagName === "STYLE" || root.hasAttribute("data-tr")) return;
+    attrs(root);
+    for (var c = root.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  function blocks() {
+    document.querySelectorAll("[data-tr]").forEach(function (el) {
+      var k = el.getAttribute("data-tr");
+      if (lang === "mr") { if (el.__enHtml === undefined) el.__enHtml = el.innerHTML; if (HTML[k]) el.innerHTML = HTML[k]; }
+      else if (el.__enHtml !== undefined) { el.innerHTML = el.__enHtml; el.__enHtml = undefined; }
+    });
+  }
+  var enTitle = null;
+  function applyAll() {
+    document.documentElement.lang = lang;
+    walk(document.body); blocks();
+    if (lang === "mr") { if (enTitle === null) enTitle = document.title; var t = tr(enTitle); if (t) document.title = t; }
+    else if (enTitle !== null) { document.title = enTitle; enTitle = null; }
+    if ($("lgEn")) $("lgEn").className = lang === "en" ? "on" : "";
+    if ($("lgMr")) $("lgMr").className = lang === "mr" ? "on" : "";
+  }
+  window.setLang = function (l) {
+    lang = l === "mr" ? "mr" : "en";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    applyAll();
+  };
+  new MutationObserver(function (recs) {
+    if (lang !== "mr") return;
+    recs.forEach(function (r) {
+      if (r.type === "characterData") { if (!inBlock(r.target)) textNode(r.target); }
+      else for (var i = 0; i < r.addedNodes.length; i++) if (!inBlock(r.addedNodes[i])) walk(r.addedNodes[i]);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("storage", function (e) {
+    if (e.key === "lang") { lang = e.newValue === "mr" ? "mr" : "en"; applyAll(); }
+  });
+  applyAll();
+})();
+</script>
+</body>
+</html>
