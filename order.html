@@ -662,7 +662,7 @@ function setShMsg(t) { $("shMsg").textContent = t; }
 function shareToCustomer(b) {
   b = b || lastBill;
   if (!b) return;
-  var ph = String(b.phone).replace(/\D/g, "");
+  var ph = String(b.phone).replace(/\D/g, "").replace(/^0+/, "");
   if (ph.length === 10) ph = "91" + ph;
   var okPhone = ph.length >= 11;
   var url = "https://wa.me/" + (okPhone ? ph : "") + "?text=" + encodeURIComponent(billText(b));
