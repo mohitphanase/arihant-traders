@@ -12,8 +12,10 @@
       fetch(DB_URL + "/" + k + ".json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: v
-      }).catch(function () {});
+        body: JSON.stringify({ list: JSON.parse(v || "[]"), ts: Date.now() })
+      }).catch(function (err) {
+        console.error("Firebase save error:", err);
+      });
     }
   };
 
@@ -21,8 +23,11 @@
     return fetch(DB_URL + "/" + k + ".json")
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (!Array.isArray(data)) return false;
-        var next = JSON.stringify(data);
+        var arr = Array.isArray(data)
+          ? data
+          : (data && Array.isArray(data.list) ? data.list : null);
+        if (arr === null) return false;
+        var next = JSON.stringify(arr);
         if (localStorage.getItem(k) === next) return false;
         syncing = true;
         rawSet.call(localStorage, k, next);
