@@ -20,13 +20,15 @@
   };
 
   function pull(k) {
-    return fetch(DB_URL + "/" + k + ".json")
+    return fetch(DB_URL + "/" + k + ".json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        var arr = Array.isArray(data)
-          ? data
-          : (data && Array.isArray(data.list) ? data.list : null);
+        var arr = null;
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.list)) arr = data.list;
+        else if (data && typeof data === "object" && "ts" in data) arr = [];
         if (arr === null) return false;
+
         var next = JSON.stringify(arr);
         if (localStorage.getItem(k) === next) return false;
         syncing = true;
@@ -53,5 +55,5 @@
 
   syncNow();
   window.addEventListener("focus", syncNow);
-  setInterval(syncNow, 10000);
+  setInterval(syncNow, 5000);
 })();
